@@ -159,7 +159,8 @@
     <div class="status-bar" id="statusText">Pronto. Edite o roteiro ou clique em Gerar Vídeo.</div>
   </main>
 
- <script src="biblioteca_core.js"></script>
+  <!-- BIBLIOTECAS DO ESTÚDIO -->
+  <script src="biblioteca_core.js"></script>
   <script src="biblioteca_terror.js"></script>
   <script src="biblioteca_historia.js"></script>
   <script src="biblioteca_natureza_viva.js"></script>
@@ -167,14 +168,10 @@
   
   <!-- CARREGUE POR ÚLTIMO PARA ATUALIZAR OS CENÁRIOS COM ILUSTRAÇÃO PRO -->
   <script src="biblioteca_cenarios_pro.js"></script>
+
   <!--
-    QUANDO CRIAR NOVAS BIBLIOTECAS NO GITHUB, BASTA ADICIONAR AQUI EMBAIXO:
-    <script src="biblioteca_terror.js"></script>
-    <script src="biblioteca_objetos_extras.js"></script>
-    <script src="biblioteca_terror.js"></script>
-    <script src="biblioteca_historia.js"></script>
-   <script src="biblioteca_natureza_viva.js"></script>
-   <script src="biblioteca_documentario_flat.js"></script>
+    QUANDO CRIAR NOVAS BIBLIOTECAS NO GITHUB, ADICIONE AQUI EMBAIXO:
+    <script src="biblioteca_nova.js"></script>
   -->
 
   <script>
@@ -266,7 +263,7 @@
       libCatalog.innerHTML = `
         <div><strong>Cenários:</strong> ${formatKeys(lib.cenarios)}</div>
         <div><strong>Personagens:</strong> ${formatKeys(lib.personagens)}</div>
-        <div><strong>Ações:</strong> <code>parado</code>, <code>andando</code>, <code>correndo</code>, <code>assustado</code>, <code>apontando</code>, <code>pensativo</code>, <code>caido</code></div>
+        <div><strong>Ações:</strong> <code>parado</code>, <code>andando</code>, <code>correndo</code>, <code>assustado</code>, <code>apontando</code>, <code>pensativo</code>, <code>caido</code>, <code>comemorando</code></div>
         <div><strong>Objetos:</strong> ${formatKeys(lib.objetos)}</div>
         <div><strong>Climas:</strong> ${formatKeys(lib.climas)}</div>
         <div><strong>Câmera:</strong> <code>estatica</code>, <code>zoom_in</code>, <code>zoom_out</code>, <code>pan_direita</code>, <code>tremor</code></div>
