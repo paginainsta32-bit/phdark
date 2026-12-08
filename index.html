@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio de Animação Procedural via Código</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #141824;
+      --border: #252c3f;
+      --accent: #e63946;
+      --accent-2: #2a9d8f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; height: auto; overflow: auto; }
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    h1 { font-size: 18px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #1e293b; color: #38bdf8; font-size: 11px; padding: 3px 8px; border-radius: 99px; }
+    .row { display: flex; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    select, textarea {
+      background: #0b0d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 270px;
+      resize: vertical;
+    }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      flex: 1;
+    }
+    .btn-preview { background: #334155; color: #fff; }
+    .btn-record { background: var(--accent); color: #fff; }
+    .btn-download { background: var(--accent-2); color: #fff; display: none; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .lib-box {
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .lib-box summary { cursor: pointer; font-weight: 700; color: #38bdf8; }
+    .lib-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+    .lib-list code { color: #f8fafc; background: #1e293b; padding: 1px 5px; border-radius: 4px; }
+
+    .stage-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 12px;
+      position: relative;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 82vh;
+      background: #000;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .status-bar {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--panel);
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h1>
+      Estúdio Procedural
+      <span class="badge" id="totalDurationBadge">Duração: 0s</span>
+    </h1>
+
+    <div class="row">
+      <div class="field">
+        <label>Formato do Vídeo</label>
+        <select id="aspectRatio">
+          <option value="9:16">9:16 Vertical (1080x1920 - Shorts/Reels)</option>
+          <option value="16:9">16:9 Horizontal (1920x1080 - YouTube)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Taxa de Quadros</label>
+        <select id="fpsSelect">
+          <option value="30">30 FPS (Leve)</option>
+          <option value="60">60 FPS (Fluido)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Roteiro de Cenas (JSON — Define o tempo total do vídeo)</label>
+      <textarea id="scriptInput"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-preview" id="btnPreview">👁 Pré-visualizar</button>
+      <button class="btn-record" id="btnRecord">⏺ Gerar e Gravar Vídeo</button>
+    </div>
+    <a class="btn btn-download" id="btnDownload" download="video_animado.webm">⬇ Baixar Vídeo para CapCut</a>
+
+    <details class="lib-box" open>
+      <summary>📚 Bibliotecas Carregadas (IDs Disponíveis)</summary>
+      <div class="lib-list" id="libCatalog"></div>
+    </details>
+  </aside>
+
+  <main class="stage-area">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+    <div class="status-bar" id="statusText">Pronto. Edite o roteiro ou clique em Gerar Vídeo.</div>
+  </main>
+
+  <!-- BIBLIOTECA BASE -->
+  <script src="biblioteca_core.js"></script>
+
+  <!--
+    QUANDO CRIAR NOVAS BIBLIOTECAS NO GITHUB, BASTA ADICIONAR AQUI EMBAIXO:
+    <script src="biblioteca_terror.js"></script>
+    <script src="biblioteca_objetos_extras.js"></script>
+  -->
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const aspectSelect = document.getElementById('aspectRatio');
+    const fpsSelect = document.getElementById('fpsSelect');
+    const scriptInput = document.getElementById('scriptInput');
+    const btnPreview = document.getElementById('btnPreview');
+    const btnRecord = document.getElementById('btnRecord');
+    const btnDownload = document.getElementById('btnDownload');
+    const statusText = document.getElementById('statusText');
+    const totalDurationBadge = document.getElementById('totalDurationBadge');
+    const libCatalog = document.getElementById('libCatalog');
+
+    // Roteiro padrão de exemplo (3 cenas = 14 segundos)
+    const defaultScript = [
+      {
+        "duracao": 5,
+        "cenario": "noite_lua",
+        "clima": "chuva",
+        "camera": "zoom_in",
+        "objetos": [
+          { "id": "poste_luz", "x": 0.78, "scale": 1.0 }
+        ],
+        "personagens": [
+          {
+            "id": "investigador_lanterna",
+            "acao": "andando",
+            "xInicio": 0.15,
+            "xFim": 0.55,
+            "scale": 1.0
+          }
+        ]
+      },
+      {
+        "duracao": 4,
+        "cenario": "floresta_sombria",
+        "clima": "neblina",
+        "camera": "tremor",
+        "objetos": [
+          { "id": "lapide", "x": 0.30, "scale": 1.1 }
+        ],
+        "personagens": [
+          {
+            "id": "protagonista_sobretudo",
+            "acao": "assustado",
+            "xInicio": 0.45,
+            "xFim": 0.45,
+            "scale": 1.05
+          },
+          {
+            "id": "entidade_sombria",
+            "acao": "parado",
+            "xInicio": 0.82,
+            "xFim": 0.72,
+            "flip": true,
+            "scale": 1.15
+          }
+        ]
+      },
+      {
+        "duracao": 5,
+        "cenario": "cidade_distopica",
+        "clima": "poeira_misterio",
+        "camera": "zoom_out",
+        "objetos": [
+          { "id": "carro_silhueta", "x": 0.25, "scale": 0.9 }
+        ],
+        "personagens": [
+          {
+            "id": "protagonista_sobretudo",
+            "acao": "correndo",
+            "xInicio": 0.35,
+            "xFim": 0.88,
+            "scale": 1.0
+          }
+        ]
+      }
+    ];
+
+    scriptInput.value = JSON.stringify(defaultScript, null, 2);
+
+    // Preenche o catálogo visual com tudo o que estiver carregado em window.ANIM_LIB
+    function refreshLibraryCatalog() {
+      const lib = window.ANIM_LIB || { cenarios:{}, personagens:{}, objetos:{}, climas:{} };
+      const formatKeys = (obj) => Object.keys(obj).map(k => `<code>${k}</code>`).join(', ') || 'Nenhum';
+
+      libCatalog.innerHTML = `
+        <div><strong>Cenários:</strong> ${formatKeys(lib.cenarios)}</div>
+        <div><strong>Personagens:</strong> ${formatKeys(lib.personagens)}</div>
+        <div><strong>Ações:</strong> <code>parado</code>, <code>andando</code>, <code>correndo</code>, <code>assustado</code>, <code>apontando</code>, <code>pensativo</code>, <code>caido</code></div>
+        <div><strong>Objetos:</strong> ${formatKeys(lib.objetos)}</div>
+        <div><strong>Climas:</strong> ${formatKeys(lib.climas)}</div>
+        <div><strong>Câmera:</strong> <code>estatica</code>, <code>zoom_in</code>, <code>zoom_out</code>, <code>pan_direita</code>, <code>tremor</code></div>
+      `;
+    }
+
+    function parseScript() {
+      try {
+        const scenes = JSON.parse(scriptInput.value);
+        if (!Array.isArray(scenes) || scenes.length === 0) throw new Error("O roteiro precisa ser uma lista [ ... ] de cenas.");
+        let total = 0;
+        for (const s of scenes) {
+          s.duracao = Number(s.duracao) || 3;
+          total += s.duracao;
+        }
+        totalDurationBadge.textContent = `Duração: ${total}s`;
+        return { scenes, totalDuration: total };
+      } catch (err) {
+        statusText.textContent = `❌ Erro no JSON: ${err.message}`;
+        return null;
+      }
+    }
+
+    function updateResolution() {
+      if (aspectSelect.value === '9:16') {
+        canvas.width = 1080;
+        canvas.height = 1920;
+      } else {
+        canvas.width = 1920;
+        canvas.height = 1080;
+      }
+      renderAtTime(0);
+    }
+
+    function renderAtTime(globalTimeSec) {
+      const parsed = parseScript();
+      if (!parsed) return;
+
+      const { scenes } = parsed;
+      const w = canvas.width;
+      const h = canvas.height;
+      const groundY = h * 0.78;
+      const lib = window.ANIM_LIB;
+
+      // Descobre qual cena está ativa no segundo atual
+      let acc = 0;
+      let activeScene = scenes[scenes.length - 1];
+      let localTime = 0;
+      let progress = 1;
+
+      for (const scene of scenes) {
+        if (globalTimeSec >= acc && globalTimeSec <= acc + scene.duracao) {
+          activeScene = scene;
+          localTime = globalTimeSec - acc;
+          progress = Math.min(1, localTime / scene.duracao);
+          break;
+        }
+        acc += scene.duracao;
+      }
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      // Aplica movimento de câmera da cena
+      const cam = activeScene.camera || 'estatica';
+      ctx.translate(w / 2, h / 2);
+      if (cam === 'zoom_in') {
+        const z = 1 + progress * 0.14;
+        ctx.scale(z, z);
+      } else if (cam === 'zoom_out') {
+        const z = 1.14 - progress * 0.14;
+        ctx.scale(z, z);
+      } else if (cam === 'pan_direita') {
+        ctx.scale(1.1, 1.1);
+        ctx.translate(-progress * 60, 0);
+      } else if (cam === 'tremor') {
+        const shakeX = Math.sin(localTime * 45) * 8;
+        const shakeY = Math.cos(localTime * 52) * 8;
+        ctx.scale(1.04, 1.04);
+        ctx.translate(shakeX, shakeY);
+      }
+      ctx.translate(-w / 2, -h / 2);
+
+      // 1. Renderiza Cenário
+      const cenarioObj = lib.cenarios[activeScene.cenario] || lib.cenarios.vazio_abstrato;
+      cenarioObj.render(ctx, w, h, localTime);
+
+      // 2. Renderiza Objetos
+      if (Array.isArray(activeScene.objetos)) {
+        for (const obj of activeScene.objetos) {
+          const def = lib.objetos[obj.id];
+          if (def) {
+            def.render(ctx, {
+              ...obj,
+              x: (obj.x ?? 0.5) * w,
+              y: obj.y ? obj.y * h : groundY
+            });
+          }
+        }
+      }
+
+      // 3. Renderiza Personagens
+      if (Array.isArray(activeScene.personagens)) {
+        for (const p of activeScene.personagens) {
+          const def = lib.personagens[p.id];
+          if (def) {
+            const xIni = (p.xInicio ?? 0.3) * w;
+            const xFim = (p.xFim ?? xIni / w) * w;
+            const currentX = xIni + (xFim - xIni) * progress;
+
+            def.render(ctx, {
+              ...p,
+              x: currentX,
+              y: p.y ? p.y * h : groundY,
+              t: localTime
+            });
+          }
+        }
+      }
+
+      // 4. Renderiza Clima
+      const climaObj = lib.climas[activeScene.clima] || lib.climas.limpo;
+      climaObj.render(ctx, w, h, localTime);
+
+      // 5. Vinheta cinematográfica
+      const vignette = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(0,0,0,0.68)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.restore();
+    }
+
+    let animFrameId = null;
+    let isRecording = false;
+
+    function runTimeline(recordMode) {
+      if (isRecording) return;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      const parsed = parseScript();
+      if (!parsed) return;
+
+      const { totalDuration } = parsed;
+      const fps = Number(fpsSelect.value);
+      btnDownload.style.display = 'none';
+
+      let recorder = null;
+      const chunks = [];
+
+      if (recordMode) {
+        isRecording = true;
+        btnRecord.disabled = true;
+        btnPreview.disabled = true;
+        const stream = canvas.captureStream(fps);
+        const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+        recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 10000000 });
+
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mimeType });
+          btnDownload.href = URL.createObjectURL(blob);
+          btnDownload.download = mimeType === 'video/mp4' ? 'animacao_studio.mp4' : 'animacao_studio.webm';
+          btnDownload.style.display = 'block';
+          statusText.textContent = `✅ Vídeo de ${totalDuration}s pronto! Clique em Baixar.`;
+          isRecording = false;
+          btnRecord.disabled = false;
+          btnPreview.disabled = false;
+        };
+        recorder.start();
+      }
+
+      const start = performance.now();
+
+      function tick(now) {
+        const elapsedSec = (now - start) / 1000;
+        renderAtTime(elapsedSec);
+
+        if (elapsedSec < totalDuration) {
+          statusText.textContent = recordMode
+            ? `🔴 Gravando... ${elapsedSec.toFixed(1)}s / ${totalDuration}s`
+            : `▶ Pré-visualizando... ${elapsedSec.toFixed(1)}s / ${totalDuration}s`;
+          animFrameId = requestAnimationFrame(tick);
+        } else {
+          renderAtTime(totalDuration);
+          if (recorder && recorder.state !== 'inactive') {
+            recorder.stop();
+          } else {
+            statusText.textContent = 'Pré-visualização concluída.';
+          }
+        }
+      }
+
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    aspectSelect.addEventListener('change', updateResolution);
+    scriptInput.addEventListener('input', () => { parseScript(); renderAtTime(0); });
+    btnPreview.addEventListener('click', () => runTimeline(false));
+    btnRecord.addEventListener('click', () => runTimeline(true));
+
+    // Inicialização
+    refreshLibraryCatalog();
+    parseScript();
+    updateResolution();
+  </script>
+</body>
+</html>
