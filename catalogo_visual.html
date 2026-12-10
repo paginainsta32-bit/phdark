@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Visual — Estúdio Procedural</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #141824;
+      --card: #181d2c;
+      --border: #262e45;
+      --accent: #e63946;
+      --accent-2: #2a9d8f;
+      --blue: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 24, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      background: #0b0d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      min-width: 210px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      color: #fff;
+      background: #334155;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); }
+    .btn-teal { background: var(--accent-2); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px 24px 0;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #08101c;
+      border-color: var(--blue);
+    }
+
+    main {
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--blue);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+    }
+    .card canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: #0b0d13;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+    .card-name {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      flex: 1;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .card-actions button {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #334155;
+    }
+    .card-actions button.copy-id { background: #1d4ed8; }
+    .card-actions button.copy-json { background: var(--accent-2); }
+    .card-actions button:hover { opacity: 0.9; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #10b981;
+      color: #041d15;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 99px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-wrap">
+      <h1>🎨 Catálogo Visual do Estúdio <span id="totalBadge" style="font-size:12px;background:#1e293b;color:#38bdf8;padding:3px 9px;border-radius:99px;">0 itens</span></h1>
+      <p>Previews ao vivo de tudo em <code>window.ANIM_LIB</code>. Clique para copiar IDs ou trechos JSON prontos.</p>
+    </div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Buscar ID ou descrição..." />
+      <button class="btn btn-teal" id="toggleAnimBtn">⏸ Pausar Animação</button>
+      <a class="btn btn-primary" href="index.html">🎬 Abrir Estúdio</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="categoryTabs">
+    <button class="tab-btn active" data-cat="all">Todos</button>
+    <button class="tab-btn" data-cat="expressoes">Expressões & Combate</button>
+    <button class="tab-btn" data-cat="vfx">VFX & flipX</button>
+    <button class="tab-btn" data-cat="cenarios">Cenários</button>
+    <button class="tab-btn" data-cat="personagens">Personagens</button>
+    <button class="tab-btn" data-cat="objetos">Objetos</button>
+    <button class="tab-btn" data-cat="climas">Climas</button>
+  </nav>
+
+  <main>
+    <section data-section="expressoes">
+      <div class="section-header">
+        <h2>😄 Expressões, Ações Virais & Combate</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="exprCharSelect" style="font-size:12px;color:#94a3b8;">Personagem de teste:</label>
+          <select id="exprCharSelect" style="min-width:190px;">
+            <option value="stickman_viral">stickman_viral</option>
+            <option value="anciao_xama">anciao_xama</option>
+            <option value="sobrevivente_frio">sobrevivente_frio</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="gridExpressoes"></div>
+    </section>
+
+    <section data-section="vfx">
+      <div class="section-header">
+        <h2>⚡ VFX, Direção (<code>flipX</code>) & Câmeras (<span id="countVfx">0</span>)</h2>
+      </div>
+      <div class="grid" id="gridVfx"></div>
+    </section>
+
+    <section data-section="cenarios">
+      <div class="section-header">
+        <h2>🏞 Cenários (<span id="countCenarios">0</span>)</h2>
+      </div>
+      <div class="grid" id="gridCenarios"></div>
+    </section>
+
+    <section data-section="personagens">
+      <div class="section-header">
+        <h2>🧍 Personagens (<span id="countPersonagens">0</span>)</h2>
+      </div>
+      <div class="grid" id="gridPersonagens"></div>
+    </section>
+
+    <section data-section="objetos">
+      <div class="section-header">
+        <h2>🪵 Objetos de Cena (<span id="countObjetos">0</span>)</h2>
+      </div>
+      <div class="grid" id="gridObjetos"></div>
+    </section>
+
+    <section data-section="climas">
+      <div class="section-header">
+        <h2>🌦 Climas & Atmosfera (<span id="countClimas">0</span>)</h2>
+      </div>
+      <div class="grid" id="gridClimas"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <!-- BIBLIOTECAS DO ESTÚDIO (MESMA ORDEM DO index.html) -->
+  <script src="biblioteca_core.js"></script>
+  <script src="biblioteca_terror.js"></script>
+  <script src="biblioteca_historia.js"></script>
+  <script src="biblioteca_natureza_viva.js"></script>
+  <script src="biblioteca_documentario_flat.js"></script>
+  <script src="biblioteca_personagens_animais.js"></script>
+  <script src="biblioteca_minecraft.js"></script>
+  <script src="biblioteca_cotidiano_urbano.js"></script>
+  <script src="biblioteca_acao_infograficos.js"></script>
+  <script src="biblioteca_epico_scifi.js"></script>
+  <script src="biblioteca_biblica.js"></script>
+  <script src="biblioteca_cenarios_pro.js"></script>
+  <script src="biblioteca_viral_pro.js"></script>
+
+  <script>
+    const lib = window.ANIM_LIB || { cenarios: {}, personagens: {}, objetos: {}, climas: {} };
+
+    const VIRAL_EXPRESSIONS = [
+      { id: 'tremendo_frio', nome: 'Tremendo de Frio (bafo gelado e dentes batendo)' },
+      { id: 'doente_bochecha', nome: 'Doente / Bochecha Inchada (suor e dor)' },
+      { id: 'triste_pensativo', nome: 'Triste / Pensativo (lágrimas e mão no queixo)' },
+      { id: 'escrevendo_chao', nome: 'Escrevendo no Chão (agachado com graveto)' },
+      { id: 'assustado', nome: 'Assustado / Choque Viral (olhos arregalados e boca aberta)' },
+      { id: 'comemorando', nome: 'Comemorando (braços em V e pulo alegre)' },
+      { id: 'andando', nome: 'Andando (caminhada fluida com poeira)' },
+      { id: 'correndo', nome: 'Correndo (inclinação rápida e passadas largas)' },
+      { id: 'apontando', nome: 'Apontando (indicador estendido e exclamação)' },
+      { id: 'parado', nome: 'Parado (respiração orgânica e piscada)' },
+      { id: 'caido', nome: 'Caído no Chão (desmaiado / derrotado)' },
+      { id: 'socando', nome: 'Socando (antecipação, smear frame e recuo)' },
+      { id: 'levando_golpe', nome: 'Levando Golpe (knockback, olhos X e estrelas)' },
+      { id: 'empurrando', nome: 'Empurrando (duas mãos à frente e força)' },
+      { id: 'briga_desenho', nome: 'Briga Desenho (nuvem giratória com braços/estrelas)' }
+    ];
+
+    const VFX_ITEMS = [
+      {
+        id: 'poeira',
+        nome: 'VFX Poeira nos Pés (areia/poeira automática em andando, correndo, caido)',
+        snippet: JSON.stringify({ efeito: 'poeira' }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) def.render(ctx, { x: w * 0.5, y: h * 0.84, scale: 0.62, t, acao: 'correndo' });
+          const p = (t * 2.8) % 1;
+          for (let i = 0; i < 4; i++) {
+            const prog = (p + i * 0.25) % 1;
+            ctx.save();
+            ctx.globalAlpha = 1 - prog;
+            ctx.fillStyle = '#fef08a';
+            ctx.strokeStyle = '#0b0d12';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(w * 0.5 - 22 - prog * 55, h * 0.84 - 6 - prog * 24, 7 + prog * 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      },
+      {
+        id: 'impacto',
+        nome: 'VFX Impacto de Golpe (explosão radial branca/amarela em socando, levando_golpe, empurrando)',
+        snippet: JSON.stringify({ efeito: 'impacto' }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) {
+            def.render(ctx, { x: w * 0.34, y: h * 0.84, scale: 0.56, t, acao: 'socando', corRoupa: '#2563eb' });
+            def.render(ctx, { x: w * 0.66, y: h * 0.84, scale: 0.56, t, acao: 'levando_golpe', corRoupa: '#e63946', flipX: true });
+          }
+          const c = (t % 0.8) / 0.8;
+          const env = (c >= 0.14 && c <= 0.46) ? Math.sin(((c - 0.14) / 0.32) * Math.PI) : 0.25;
+          const r = 24 + env * 28;
+          ctx.save();
+          ctx.translate(w * 0.50, h * 0.58);
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const a = (i * Math.PI) / 8 + t * 0.5;
+            const rad = i % 2 === 0 ? r : r * 0.44;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+          ctx.strokeStyle = '#0b0d12';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+      },
+      {
+        id: 'velocidade',
+        nome: 'VFX Linhas de Ação / Velocidade (bordas radiais anime/viral)',
+        snippet: JSON.stringify({ efeito: 'velocidade' }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) def.render(ctx, { x: w * 0.5, y: h * 0.84, scale: 0.62, t, acao: 'correndo', expressao: 'assustado' });
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            const pulse = 0.5 + 0.5 * Math.sin(t * 24 + i * 2);
+            const r1 = 76 + pulse * 18;
+            const r2 = 220;
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.5 + Math.cos(a) * r1, h * 0.5 + Math.sin(a) * r1);
+            ctx.lineTo(w * 0.5 + Math.cos(a - 0.03) * r2, h * 0.5 + Math.sin(a - 0.03) * r2);
+            ctx.lineTo(w * 0.5 + Math.cos(a + 0.03) * r2, h * 0.5 + Math.sin(a + 0.03) * r2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      },
+      {
+        id: 'raiva',
+        nome: 'VFX Veia de Raiva (símbolo vermelho pulsante na testa em apontando/socando)',
+        snippet: JSON.stringify({ efeito: 'raiva' }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) def.render(ctx, { x: w * 0.45, y: h * 0.84, scale: 0.65, t, acao: 'apontando' });
+          const pulse = 1 + Math.sin(t * 16) * 0.16;
+          ctx.save();
+          ctx.translate(w * 0.49, h * 0.42);
+          ctx.scale(0.8 * pulse, 0.8 * pulse);
+          for (let q = 0; q < 4; q++) {
+            ctx.save();
+            ctx.rotate((q * Math.PI) / 2);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(4, 12);
+            ctx.quadraticCurveTo(4, 4, 12, 4);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+      },
+      {
+        id: 'suor',
+        nome: 'VFX Gotas de Suor (voando em arco no impacto ou choque)',
+        snippet: JSON.stringify({ efeito: 'suor' }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) def.render(ctx, { x: w * 0.5, y: h * 0.84, scale: 0.65, t, acao: 'assustado' });
+          for (let i = 0; i < 3; i++) {
+            const p = (t * 2.2 + i * 0.33) % 1;
+            ctx.save();
+            ctx.globalAlpha = 1 - p * 0.8;
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#0b0d12';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(w * 0.44 - p * 34, h * 0.40 - Math.sin(p * Math.PI) * 20 + p * 18, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      },
+      {
+        id: 'flipX: true',
+        nome: 'Direção do Olhar (flipX manual ou automático quando xFim < xInicio / 2 personagens)',
+        snippet: JSON.stringify({ id: 'stickman_viral', acao: 'apontando', xInicio: 0.68, xFim: 0.62, flipX: true, scale: 1.08 }, null, 2),
+        draw: (ctx, w, h, t) => {
+          drawStageBackdrop(ctx, w, h, 0.84);
+          const def = lib.personagens.stickman_viral;
+          if (def) {
+            def.render(ctx, { x: w * 0.30, y: h * 0.84, scale: 0.56, t, acao: 'apontando', corRoupa: '#2563eb', flipX: false });
+            def.render(ctx, { x: w * 0.70, y: h * 0.84, scale: 0.56, t, acao: 'apontando', corRoupa: '#e63946', flipX: true });
+          }
+        }
+      }
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const exprCharSelect = document.getElementById('exprCharSelect');
+    const toggleAnimBtn = document.getElementById('toggleAnimBtn');
+    const toast = document.getElementById('toast');
+
+    let isAnimating = true;
+    let currentFilter = 'all';
+    const previewJobs = [];
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`✅ ${label}: ${text.slice(0, 36)}`))
+          .catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`✅ ${label} copiado!`);
+    }
+
+    function drawStageBackdrop(ctx, w, h, groundRatio = 0.84) {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#334155');
+      bg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const gy = h * groundRatio;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, gy, w, h - gy);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
+
+    function createCard({ id, nome, width, height, jsonSnippet, drawFn, category }) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.search = `${id} ${nome}`.toLowerCase();
+      card.dataset.cat = category;
+
+      const cvs = document.createElement('canvas');
+      cvs.width = width;
+      cvs.height = height;
+      const ctx = cvs.getContext('2d');
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      const idEl = document.createElement('div');
+      idEl.className = 'card-id';
+      idEl.textContent = id;
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'card-name';
+      nameEl.textContent = nome || id;
+
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+
+      const btnId = document.createElement('button');
+      btnId.className = 'copy-id';
+      btnId.textContent = '📋 Copiar ID';
+      btnId.addEventListener('click', () => copyText(id, 'ID copiado'));
+
+      const btnJson = document.createElement('button');
+      btnJson.className = 'copy-json';
+      btnJson.textContent = '{ } JSON';
+      btnJson.addEventListener('click', () => {
+        const payload = typeof jsonSnippet === 'function' ? jsonSnippet() : jsonSnippet;
+        copyText(payload, 'JSON copiado');
+      });
+
+      actions.appendChild(btnId);
+      actions.appendChild(btnJson);
+      body.appendChild(idEl);
+      body.appendChild(nameEl);
+      body.appendChild(actions);
+      card.appendChild(cvs);
+      card.appendChild(body);
+
+      previewJobs.push({ card, cvs, ctx, drawFn });
+      return card;
+    }
+
+    function buildCatalog() {
+      const gridExpr = document.getElementById('gridExpressoes');
+      const gridVfx = document.getElementById('gridVfx');
+      const gridCen = document.getElementById('gridCenarios');
+      const gridPer = document.getElementById('gridPersonagens');
+      const gridObj = document.getElementById('gridObjetos');
+      const gridCli = document.getElementById('gridClimas');
+
+      // 1. Expressões Virais
+      VIRAL_EXPRESSIONS.forEach((ex) => {
+        gridExpr.appendChild(createCard({
+          id: ex.id,
+          nome: ex.nome,
+          width: 320,
+          height: 240,
+          jsonSnippet: () => JSON.stringify({
+            id: exprCharSelect.value,
+            acao: ex.id,
+            xInicio: 0.45,
+            xFim: 0.55,
+            scale: 1.05
+          }, null, 2),
+          category: 'expressoes',
+          drawFn: (ctx, w, h, t) => {
+            drawStageBackdrop(ctx, w, h, 0.85);
+            const charId = exprCharSelect.value;
+            const def = lib.personagens[charId];
+            if (def) {
+              def.render(ctx, { x: w * 0.5, y: h * 0.85, scale: 0.68, t, acao: ex.id });
+            }
+          }
+        }));
+      });
+
+      // 1b. VFX & Direção flipX
+      document.getElementById('countVfx').textContent = VFX_ITEMS.length;
+      VFX_ITEMS.forEach((vx) => {
+        gridVfx.appendChild(createCard({
+          id: vx.id,
+          nome: vx.nome,
+          width: 320,
+          height: 220,
+          jsonSnippet: vx.snippet,
+          category: 'vfx',
+          drawFn: vx.draw
+        }));
+      });
+
+      // 2. Cenários (renderiza em 640x360 e reduz no CSS para preservar escalas internas)
+      const cenarioKeys = Object.keys(lib.cenarios);
+      document.getElementById('countCenarios').textContent = cenarioKeys.length;
+      cenarioKeys.forEach((id) => {
+        const item = lib.cenarios[id];
+        const snippet = JSON.stringify({
+          duracao: 2.5,
+          tituloTopo: "CENA DE EXEMPLO",
+          cenario: id,
+          clima: "limpo",
+          camera: "zoom_in",
+          personagens: [{ id: "stickman_viral", acao: "parado", xInicio: 0.5, xFim: 0.5, scale: 1.0 }]
+        }, null, 2);
+
+        gridCen.appendChild(createCard({
+          id,
+          nome: item.nome || id,
+          width: 640,
+          height: 360,
+          jsonSnippet: snippet,
+          category: 'cenarios',
+          drawFn: (ctx, w, h, t) => {
+            ctx.clearRect(0, 0, w, h);
+            item.render(ctx, w, h, t);
+          }
+        }));
+      });
+
+      // 3. Personagens
+      const charKeys = Object.keys(lib.personagens);
+      document.getElementById('countPersonagens').textContent = charKeys.length;
+      charKeys.forEach((id) => {
+        const item = lib.personagens[id];
+        const snippet = JSON.stringify({
+          id,
+          acao: "andando",
+          xInicio: 0.25,
+          xFim: 0.65,
+          scale: 1.0
+        }, null, 2);
+
+        gridPer.appendChild(createCard({
+          id,
+          nome: item.nome || id,
+          width: 320,
+          height: 250,
+          jsonSnippet: snippet,
+          category: 'personagens',
+          drawFn: (ctx, w, h, t) => {
+            drawStageBackdrop(ctx, w, h, 0.86);
+            item.render(ctx, { x: w * 0.5, y: h * 0.86, scale: 0.65, t, acao: 'parado' });
+          }
+        }));
+      });
+
+      // 4. Objetos
+      const objKeys = Object.keys(lib.objetos);
+      document.getElementById('countObjetos').textContent = objKeys.length;
+      objKeys.forEach((id) => {
+        const item = lib.objetos[id];
+        const snippet = JSON.stringify({ id, x: 0.5, scale: 1.0 }, null, 2);
+
+        gridObj.appendChild(createCard({
+          id,
+          nome: item.nome || id,
+          width: 320,
+          height: 230,
+          jsonSnippet: snippet,
+          category: 'objetos',
+          drawFn: (ctx, w, h, t) => {
+            drawStageBackdrop(ctx, w, h, 0.84);
+            item.render(ctx, { x: w * 0.5, y: h * 0.84, scale: 0.44, t });
+          }
+        }));
+      });
+
+      // 5. Climas
+      const climaKeys = Object.keys(lib.climas);
+      document.getElementById('countClimas').textContent = climaKeys.length;
+      climaKeys.forEach((id) => {
+        const item = lib.climas[id];
+        const snippet = JSON.stringify({ clima: id }, null, 2);
+
+        gridCli.appendChild(createCard({
+          id,
+          nome: item.nome || id,
+          width: 360,
+          height: 202,
+          jsonSnippet: snippet,
+          category: 'climas',
+          drawFn: (ctx, w, h, t) => {
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#0f172a');
+            sky.addColorStop(1, '#334155');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+            item.render(ctx, w, h, t);
+          }
+        }));
+      });
+
+      const total = VIRAL_EXPRESSIONS.length + VFX_ITEMS.length + cenarioKeys.length + charKeys.length + objKeys.length + climaKeys.length;
+      document.getElementById('totalBadge').textContent = `${total} itens carregados`;
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('section[data-section]').forEach((sec) => {
+        const secCat = sec.dataset.section;
+        const catMatch = currentFilter === 'all' || currentFilter === secCat;
+        let visibleCount = 0;
+
+        sec.querySelectorAll('.card').forEach((card) => {
+          const textMatch = !q || card.dataset.search.includes(q);
+          const show = catMatch && textMatch;
+          card.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+
+        sec.classList.toggle('hidden', !catMatch || visibleCount === 0);
+      });
+    }
+
+    document.getElementById('categoryTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.cat;
+      applyFilters();
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    exprCharSelect.addEventListener('change', () => {
+      if (!isAnimating) {
+        for (const job of previewJobs) {
+          if (job.card.dataset.cat === 'expressoes') {
+            try { job.drawFn(job.ctx, job.cvs.width, job.cvs.height, 0.4); } catch (_) {}
+          }
+        }
+      }
+    });
+
+    toggleAnimBtn.addEventListener('click', () => {
+      isAnimating = !isAnimating;
+      toggleAnimBtn.textContent = isAnimating ? '⏸ Pausar Animação' : '▶ Animar Previews';
+    });
+
+    let startMs = performance.now();
+    function renderLoop(now) {
+      const t = (now - startMs) / 1000;
+      if (isAnimating) {
+        for (const job of previewJobs) {
+          if (job.card.classList.contains('hidden')) continue;
+          try {
+            job.drawFn(job.ctx, job.cvs.width, job.cvs.height, t);
+          } catch (err) {
+            // Ignora falha isolada de um item para não interromper os demais
+          }
+        }
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    buildCatalog();
+    // Renderiza 1 frame inicial imediatamente mesmo se pausar
+    for (const job of previewJobs) {
+      try { job.drawFn(job.ctx, job.cvs.width, job.cvs.height, 0.4); } catch (_) {}
+    }
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
