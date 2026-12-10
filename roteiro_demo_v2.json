@@ -1,0 +1,145 @@
+[
+  {
+    "duracao": 3.8,
+    "tituloTopo": "O CASO NO *ESCRITÓRIO* NOIR",
+    "cenario": "escritorio_detetive",
+    "camera": "zoom_in",
+    "curvaCamera": "freio_longo",
+    "personagens": [
+      {
+        "id": "thomas_shelby",
+        "ancora": "cadeira_mesa",
+        "curva": "suave",
+        "sequencia": [
+          {
+            "acao": "sentado_mesa",
+            "ate": 0.55
+          },
+          {
+            "acao": "fumando",
+            "ate": 1.0,
+            "curva": "pico_suave",
+            "transicao": 0.35
+          }
+        ]
+      },
+      {
+        "id": "goku_stick",
+        "ancoraInicio": "porta",
+        "ancoraFim": "cadeira_visita",
+        "curva": "freio_longo",
+        "sequencia": [
+          {
+            "acao": "andando",
+            "ate": 0.62
+          },
+          {
+            "acao": "sentado_mesa",
+            "ate": 1.0,
+            "curva": "pico_suave",
+            "transicao": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "duracao": 3.6,
+    "tituloTopo": "ESTRATÉGIA NO *BUNKER* DE COMANDO",
+    "cenario": "bunker_comando",
+    "camera": "pan_direita",
+    "curvaCamera": "avanca_e_respira",
+    "personagens": [
+      {
+        "id": "vegeta_2d",
+        "ancora": "cadeira_esquerda",
+        "acao": "sentado_mesa"
+      },
+      {
+        "id": "goku_stick",
+        "ancora": "mesa_mapa",
+        "acao": "analisando_mapa"
+      }
+    ]
+  },
+  {
+    "duracao": 4.0,
+    "tituloTopo": "CHOQUE DE *PODERES* NAS RUÍNAS",
+    "cenario": "ruinas_penhasco",
+    "camera": "punch_zoom",
+    "curvaCamera": "estalo",
+    "efeito": [
+      "impacto",
+      "velocidade"
+    ],
+    "personagens": [
+      {
+        "id": "goku_stick",
+        "ancora": "ponte",
+        "curva": "pico",
+        "sequencia": [
+          {
+            "acao": "super_saiyan",
+            "ate": 0.36
+          },
+          {
+            "acao": "kamehameha_carregando",
+            "ate": 0.65,
+            "curva": "arranque_tardio",
+            "transicao": 0.25
+          },
+          {
+            "acao": "kamehameha",
+            "ate": 1.0,
+            "curva": "estalo",
+            "transicao": 0.2
+          }
+        ]
+      },
+      {
+        "id": "vegeta_2d",
+        "ancora": "escadaria",
+        "curva": "pico",
+        "sequencia": [
+          {
+            "acao": "super_saiyan",
+            "ate": 0.45
+          },
+          {
+            "acao": "galick_gun",
+            "ate": 1.0,
+            "curva": "estalo",
+            "transicao": 0.22
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "duracao": 3.8,
+    "tituloTopo": "CORREDOR DO *HOSPITAL* ABANDONADO",
+    "cenario": "hospital_corredor",
+    "camera": "zoom_in",
+    "curvaCamera": "freia_e_deriva",
+    "personagens": [
+      {
+        "id": "goku_stick",
+        "ancoraInicio": "corredor_fundo",
+        "ancoraFim": "corredor_frente",
+        "curva": "avanca_e_respira",
+        "sequencia": [
+          {
+            "acao": "andando",
+            "ate": 0.72
+          },
+          {
+            "acao": "defendendo",
+            "ate": 1.0,
+            "curva": "estalo",
+            "transicao": 0.28
+          }
+        ]
+      }
+    ]
+  }
+]
